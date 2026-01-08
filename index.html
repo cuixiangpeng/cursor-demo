@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <title>坦克大战 - Web MVP</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <style>
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      body {
+        font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+          sans-serif;
+        background: radial-gradient(circle at top, #1d2533 0, #05070b 55%);
+        color: #f9fafb;
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .shell {
+        background: rgba(15, 23, 42, 0.95);
+        border-radius: 16px;
+        box-shadow: 0 24px 80px rgba(15, 23, 42, 0.8);
+        padding: 16px 18px 18px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        border: 1px solid rgba(148, 163, 184, 0.3);
+      }
+      .topbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        font-size: 13px;
+      }
+      .title {
+        font-weight: 600;
+        letter-spacing: 0.02em;
+        display: flex;
+        align-items: baseline;
+        gap: 6px;
+      }
+      .title span.sub {
+        font-size: 11px;
+        color: #9ca3af;
+        font-weight: 400;
+      }
+      .controls {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      button {
+        appearance: none;
+        border: none;
+        border-radius: 999px;
+        padding: 4px 10px;
+        font-size: 12px;
+        font-weight: 500;
+        cursor: pointer;
+        background: rgba(55, 65, 81, 0.95);
+        color: #e5e7eb;
+        border: 1px solid rgba(148, 163, 184, 0.6);
+        transition: background 0.12s ease-out, transform 0.08s ease-out,
+          box-shadow 0.12s ease-out, border-color 0.12s ease-out;
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+      }
+      button.primary {
+        background: linear-gradient(135deg, #22c55e, #16a34a);
+        border-color: rgba(34, 197, 94, 0.9);
+        color: #052e16;
+        box-shadow: 0 0 0 1px rgba(22, 163, 74, 0.4),
+          0 12px 30px rgba(22, 163, 74, 0.7);
+      }
+      button:hover {
+        background: rgba(75, 85, 99, 1);
+        transform: translateY(-0.5px);
+        box-shadow: 0 6px 16px rgba(15, 23, 42, 0.65);
+        border-color: rgba(148, 163, 184, 0.9);
+      }
+      button.primary:hover {
+        background: linear-gradient(135deg, #4ade80, #22c55e);
+        transform: translateY(-0.5px);
+        box-shadow: 0 12px 30px rgba(22, 163, 74, 0.95);
+      }
+      button:active {
+        transform: translateY(0);
+        box-shadow: 0 4px 10px rgba(15, 23, 42, 0.6);
+      }
+      button:disabled {
+        opacity: 0.5;
+        cursor: default;
+        box-shadow: none;
+        transform: none;
+      }
+      .hud {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        font-size: 12px;
+        color: #e5e7eb;
+        padding: 4px 6px 2px;
+      }
+      .hud-left,
+      .hud-right {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .pill {
+        padding: 2px 8px;
+        border-radius: 999px;
+        background: rgba(31, 41, 55, 0.85);
+        border: 1px solid rgba(75, 85, 99, 0.9);
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+      }
+      .pill-label {
+        color: #9ca3af;
+        font-size: 11px;
+      }
+      .pill-value {
+        font-weight: 600;
+        color: #e5e7eb;
+      }
+      .canvas-wrap {
+        position: relative;
+        border-radius: 12px;
+        overflow: hidden;
+        border: 1px solid rgba(107, 114, 128, 0.7);
+        box-shadow: inset 0 0 0 1px rgba(15, 23, 42, 0.9);
+      }
+      canvas {
+        display: block;
+        background: radial-gradient(circle at top, #020617 0, #020617 60%);
+      }
+      .overlay {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        pointer-events: none;
+      }
+      .overlay-panel {
+        min-width: 260px;
+        max-width: 320px;
+        background: rgba(15, 23, 42, 0.92);
+        border-radius: 14px;
+        padding: 14px 16px 12px;
+        text-align: center;
+        border: 1px solid rgba(148, 163, 184, 0.7);
+        box-shadow: 0 18px 60px rgba(15, 23, 42, 0.95);
+        backdrop-filter: blur(10px);
+      }
+      .overlay-title {
+        font-size: 15px;
+        font-weight: 600;
+        margin-bottom: 4px;
+      }
+      .overlay-sub {
+        font-size: 11px;
+        color: #9ca3af;
+        margin-bottom: 10px;
+      }
+      .overlay-keys {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 6px;
+        text-align: left;
+        font-size: 11px;
+        margin-bottom: 10px;
+      }
+      .key {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+      }
+      .kbd {
+        min-width: 18px;
+        padding: 2px 5px;
+        border-radius: 6px;
+        background: rgba(17, 24, 39, 1);
+        border: 1px solid rgba(75, 85, 99, 0.9);
+        font-size: 10px;
+        text-align: center;
+        color: #e5e7eb;
+      }
+      .overlay-actions {
+        display: flex;
+        justify-content: center;
+        gap: 8px;
+      }
+      .overlay.hidden {
+        display: none;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="shell">
+      <div class="topbar">
+        <div class="title">
+          <span>坦克大战 · Web</span>
+          <span class="sub">方向键/WASD 移动 · J/空格 射击 · P 暂停</span>
+        </div>
+        <div class="controls">
+          <button id="btn-start" class="primary">开始游戏</button>
+          <button id="btn-pause">暂停</button>
+          <button id="btn-restart">重开</button>
+        </div>
+      </div>
+      <div class="hud">
+        <div class="hud-left">
+          <div class="pill">
+            <span class="pill-label">生命</span>
+            <span class="pill-value" id="hud-lives">3</span>
+          </div>
+          <div class="pill">
+            <span class="pill-label">得分</span>
+            <span class="pill-value" id="hud-score">0</span>
+          </div>
+        </div>
+        <div class="hud-right">
+          <div class="pill">
+            <span class="pill-label">剩余敌军</span>
+            <span class="pill-value" id="hud-enemies">0</span>
+          </div>
+          <div class="pill">
+            <span class="pill-label">状态</span>
+            <span class="pill-value" id="hud-status">就绪</span>
+          </div>
+        </div>
+      </div>
+      <div class="canvas-wrap">
+        <canvas id="game-canvas" width="832" height="640"></canvas>
+        <div class="overlay" id="overlay">
+          <div class="overlay-panel">
+            <div class="overlay-title" id="overlay-title">坦克大战</div>
+            <div class="overlay-sub" id="overlay-sub">
+              消灭所有敌军，保护基地不被摧毁。
+            </div>
+            <div class="overlay-keys">
+              <div class="key">
+                <span class="kbd">W</span>
+                <span class="kbd">A</span>
+                <span class="kbd">S</span>
+                <span class="kbd">D</span>
+                <span>移动</span>
+              </div>
+              <div class="key">
+                <span class="kbd">↑</span>
+                <span class="kbd">←</span>
+                <span class="kbd">↓</span>
+                <span class="kbd">→</span>
+                <span>移动</span>
+              </div>
+              <div class="key">
+                <span class="kbd">J</span>
+                <span class="kbd">Space</span>
+                <span>射击</span>
+              </div>
+              <div class="key">
+                <span class="kbd">P</span>
+                <span>暂停/继续</span>
+              </div>
+            </div>
+            <div class="overlay-actions">
+              <button id="overlay-start" class="primary">开始战斗</button>
+              <button id="overlay-close">关闭</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <script type="module" src="./src/main.js"></script>
+  </body>
+  </html>
+
+
